@@ -1,0 +1,13 @@
+package com.communitybridge.error;
+
+public enum ErrorCode {
+    INVALID_INPUT,
+    UNAUTHENTICATED,
+    UNAUTHORIZED,
+    NOT_FOUND,
+    INSUFFICIENT_FUNDS,
+    INVALID_STATE_TRANSITION,
+    DUPLICATE_OPERATION,
+    CONCURRENT_MODIFICATION,
+    INTERNAL_ERROR
+}

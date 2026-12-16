@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: community-bridge
+  main:
+    banner-mode: off
+    web-application-type: none
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/community_bridge}
+    username: ${DB_USERNAME:cb_app}
+    password: ${DB_PASSWORD:cb_local_dev}
+    hikari:
+      # Waiting for a row lock longer than this fails with CONCURRENT_MODIFICATION.
+      connection-init-sql: "SET lock_timeout = '5s'"
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  # Normal startup never migrates. Run the setup profile first.
+  flyway:
+    enabled: false
+  ai:
+    mcp:
+      server:
+        enabled: true
+        name: community-bridge
+        version: 1.0.0
+        type: sync
+        stdio: true
+        annotation-scanner:
+          enabled: false
+        capabilities:
+          tool: true
+          resource: false
+          prompt: false
+          completion: false
+        tool-change-notification: false
+
+app:
+  # The identity the launcher grants this process, for example cw_org_a. Empty means no identity.
+  fixture-identity: ${APP_FIXTURE_IDENTITY:}
+  seed:
+    path: data/seed/community-bridge-seed.xlsx

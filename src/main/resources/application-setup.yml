@@ -1,0 +1,10 @@
+# Setup command: java -jar target/community-bridge.jar --spring.profiles.active=setup
+spring:
+  main:
+    web-application-type: none
+  flyway:
+    enabled: true
+  ai:
+    mcp:
+      server:
+        enabled: false

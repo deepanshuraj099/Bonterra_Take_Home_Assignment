@@ -1,0 +1,58 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "funds": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Fund"
+      }
+    }
+  },
+  "required": [
+    "funds"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Money": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]{2}$"
+    },
+    "Fund": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fundId",
+        "name",
+        "currency",
+        "allocatedAmount",
+        "committedAmount",
+        "paidAmount",
+        "availableAmount"
+      ],
+      "properties": {
+        "fundId": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "currency": {
+          "const": "USD"
+        },
+        "allocatedAmount": {
+          "$ref": "#/$defs/Money"
+        },
+        "committedAmount": {
+          "$ref": "#/$defs/Money"
+        },
+        "paidAmount": {
+          "$ref": "#/$defs/Money"
+        },
+        "availableAmount": {
+          "$ref": "#/$defs/Money"
+        }
+      }
+    }
+  }
+}
