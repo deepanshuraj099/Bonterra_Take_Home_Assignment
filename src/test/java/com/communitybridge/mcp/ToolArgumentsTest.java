@@ -97,4 +97,11 @@ class ToolArgumentsTest {
             assertInvalid(Map.of("limit", bad), ToolArguments::optionalLimit, "limit");
         }
     }
+
+    @Test
+    @DisplayName("TC-VAL-13 Purpose containing a NUL character is refused")
+    void purposeHasNoNul() {
+        assertInvalid(Map.of("purpose", "rent\u0000"), a -> a.requiredText("purpose", 500), "purpose");
+        assertInvalid(Map.of("purpose", "re\u0000nt"), a -> a.requiredText("purpose", 500), "purpose");
+    }
 }

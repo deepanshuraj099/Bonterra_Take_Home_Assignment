@@ -223,6 +223,19 @@ class WorkflowIT extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("TC-FIN-10 Paying when the reservation is missing fails with a reference ID and changes nothing")
+    void missingReservationIsAnInternalError() {
+        String id = approved("F-A-RENT", "300.00", "key-tampered");
+        jdbc.update("DELETE FROM fund_ledger WHERE request_id = ?::uuid", id);
+        jdbc.update("UPDATE fund SET committed_amount = 0 WHERE id = 'F-A-RENT'");
+        Result result = call("finance_org_a", "record_payment", id);
+        assertThat(result.code()).isEqualTo("INTERNAL_ERROR");
+        assertThat(result.detail("referenceId")).isNotBlank();
+        assertThat(statusOf(id)).isEqualTo("APPROVED");
+        assertFund("F-A-RENT", "0", "0");
+    }
+
+    @Test
     @DisplayName("TC-IDM-01 Repeating create with the same key returns the same request")
     void replaysCreate() {
         String id = pending("F-A-RENT", "300.00", "key-idem-01");

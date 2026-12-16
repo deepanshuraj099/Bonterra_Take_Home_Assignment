@@ -6,8 +6,6 @@ import com.communitybridge.domain.RequestStatus;
 import com.communitybridge.dto.DecisionOutput;
 import com.communitybridge.dto.FundDto;
 import com.communitybridge.dto.RequestDto;
-import com.communitybridge.error.AppException;
-import com.communitybridge.error.ErrorCode;
 import com.communitybridge.persistence.AssistanceRequestRepository;
 import com.communitybridge.persistence.FundRepository;
 import com.communitybridge.persistence.LedgerRepository;
@@ -46,7 +44,8 @@ public class PaymentService {
         int settled = funds.settle(request.getFundId(), org, request.getAmount());
         if (settled == 0) {
             // An APPROVED request always has its reservation in committed money, so this means the data is inconsistent.
-            throw AppException.of(ErrorCode.INTERNAL_ERROR, "The reservation for this request is missing.");
+            // ToolExecutor logs it and returns INTERNAL_ERROR with a reference ID.
+            throw new IllegalStateException("Reservation missing for approved request " + requestId);
         }
         Instant now = Instant.now().truncatedTo(ChronoUnit.MICROS);
         request.markPaid(caller.staffId(), now);

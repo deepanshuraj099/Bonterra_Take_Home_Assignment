@@ -73,7 +73,12 @@ public final class ToolArguments {
     }
 
     public String requiredText(String key, int maxLength) {
-        String text = requiredString(key).trim();
+        String raw = requiredString(key);
+        if (raw.indexOf('\0') >= 0) {
+            // PostgreSQL text cannot hold it, so refuse it here instead of failing at the insert.
+            throw invalid(key, "Must not contain a NUL character.");
+        }
+        String text = raw.trim();
         if (text.isEmpty()) {
             throw invalid(key, "Must not be blank.");
         }
