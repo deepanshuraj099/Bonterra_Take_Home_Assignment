@@ -1,7 +1,5 @@
 package com.communitybridge.domain;
 
-import com.communitybridge.error.AppException;
-import com.communitybridge.error.ErrorCode;
 import java.math.BigDecimal;
 import java.util.regex.Pattern;
 
@@ -22,14 +20,6 @@ public final class Money {
     public static BigDecimal parsePositiveOrNull(String text) {
         BigDecimal value = parseOrNull(text);
         return value != null && value.signum() > 0 ? value : null;
-    }
-
-    public static BigDecimal parsePositive(String text) {
-        BigDecimal value = parsePositiveOrNull(text);
-        if (value == null) {
-            throw AppException.of(ErrorCode.INVALID_INPUT, "Amount must be a positive USD amount with at most two decimals.");
-        }
-        return value;
     }
 
     /** Formats with exactly two decimals, for example "300.00". */

@@ -1,35 +1,43 @@
 package com.communitybridge.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.communitybridge.error.AppException;
-import com.communitybridge.error.ErrorCode;
 import java.math.BigDecimal;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class MoneyTest {
 
-    @Test
-    void parsesCentExactAmount() {
-        assertThat(Money.parsePositive("300.00")).isEqualByComparingTo("300.00");
-        assertThat(Money.parsePositive("0.01")).isEqualByComparingTo("0.01");
-        assertThat(Money.parsePositive("12")).isEqualByComparingTo("12");
+    @ParameterizedTest(name = "TC-VAL-01 Amount {0} is accepted as {1}")
+    @CsvSource({"300,300.00", "300.5,300.50", "300.00,300.00", "0.01,0.01", "999999999999.99,999999999999.99"})
+    void acceptsCentExactAmounts(String text, String formatted) {
+        BigDecimal amount = Money.parsePositiveOrNull(text);
+        assertThat(amount).isEqualByComparingTo(text);
+        assertThat(Money.format(amount)).isEqualTo(formatted);
     }
 
-    @Test
-    void rejectsSubCentZeroNegativeAndNonNumericText() {
-        for (String bad : new String[] {"10.005", "0", "0.00", "-5", "1e3", "1,000", "$300", " 300", ".5", "5.", "abc", ""}) {
-            assertThatThrownBy(() -> Money.parsePositive(bad))
-                    .as(bad)
-                    .isInstanceOfSatisfying(AppException.class, e -> assertThat(e.code()).isEqualTo(ErrorCode.INVALID_INPUT));
-        }
+    @ParameterizedTest(name = "TC-VAL-02 Amount {0} is not positive")
+    @ValueSource(strings = {"0", "0.00", "-5", "-0.01"})
+    void refusesZeroAndNegative(String text) {
+        assertThat(Money.parsePositiveOrNull(text)).isNull();
     }
 
-    @Test
-    void formatsWithExactlyTwoDecimals() {
-        assertThat(Money.format(new BigDecimal("300"))).isEqualTo("300.00");
-        assertThat(Money.format(new BigDecimal("0.5"))).isEqualTo("0.50");
-        assertThat(Money.format(new BigDecimal("12500.00"))).isEqualTo("12500.00");
+    @ParameterizedTest(name = "TC-VAL-03 Amount {0} has too many decimals and is never rounded")
+    @ValueSource(strings = {"10.005", "300.000"})
+    void refusesSubCents(String text) {
+        assertThat(Money.parsePositiveOrNull(text)).isNull();
+    }
+
+    @ParameterizedTest(name = "TC-VAL-04 Malformed amount \"{0}\"")
+    @ValueSource(strings = {"1e3", "1,000", "$300", " 300", "300 ", "", ".5", "5.", "007", "abc", "+5"})
+    void refusesMalformedText(String text) {
+        assertThat(Money.parsePositiveOrNull(text)).isNull();
+    }
+
+    @ParameterizedTest(name = "TC-VAL-06 Amount {0} is above the maximum")
+    @ValueSource(strings = {"1000000000000", "1000000000000.00"})
+    void refusesTooLarge(String text) {
+        assertThat(Money.parsePositiveOrNull(text)).isNull();
     }
 }
