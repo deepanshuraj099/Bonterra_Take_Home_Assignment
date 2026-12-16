@@ -1,0 +1,137 @@
+{
+  "mcpServers": {
+    "cw_org_a": {
+      "type": "stdio",
+      "command": "java",
+      "args": [
+        "-jar",
+        "target/community-bridge.jar"
+      ],
+      "env": {
+        "APP_FIXTURE_IDENTITY": "cw_org_a"
+      }
+    },
+    "pm_org_a": {
+      "type": "stdio",
+      "command": "java",
+      "args": [
+        "-jar",
+        "target/community-bridge.jar"
+      ],
+      "env": {
+        "APP_FIXTURE_IDENTITY": "pm_org_a"
+      }
+    },
+    "finance_org_a": {
+      "type": "stdio",
+      "command": "java",
+      "args": [
+        "-jar",
+        "target/community-bridge.jar"
+      ],
+      "env": {
+        "APP_FIXTURE_IDENTITY": "finance_org_a"
+      }
+    },
+    "cw_org_b": {
+      "type": "stdio",
+      "command": "java",
+      "args": [
+        "-jar",
+        "target/community-bridge.jar"
+      ],
+      "env": {
+        "APP_FIXTURE_IDENTITY": "cw_org_b"
+      }
+    },
+    "pm_org_b": {
+      "type": "stdio",
+      "command": "java",
+      "args": [
+        "-jar",
+        "target/community-bridge.jar"
+      ],
+      "env": {
+        "APP_FIXTURE_IDENTITY": "pm_org_b"
+      }
+    },
+    "finance_org_b": {
+      "type": "stdio",
+      "command": "java",
+      "args": [
+        "-jar",
+        "target/community-bridge.jar"
+      ],
+      "env": {
+        "APP_FIXTURE_IDENTITY": "finance_org_b"
+      }
+    },
+    "no_identity": {
+      "type": "stdio",
+      "command": "java",
+      "args": [
+        "-jar",
+        "target/community-bridge.jar"
+      ],
+      "env": {}
+    },
+    "blank_identity": {
+      "type": "stdio",
+      "command": "java",
+      "args": [
+        "-jar",
+        "target/community-bridge.jar"
+      ],
+      "env": {
+        "APP_FIXTURE_IDENTITY": ""
+      }
+    },
+    "unknown_identity": {
+      "type": "stdio",
+      "command": "java",
+      "args": [
+        "-jar",
+        "target/community-bridge.jar"
+      ],
+      "env": {
+        "APP_FIXTURE_IDENTITY": "nobody"
+      }
+    },
+    "cw_org_a_slow": {
+      "type": "stdio",
+      "command": "java",
+      "args": [
+        "-jar",
+        "target/community-bridge.jar"
+      ],
+      "env": {
+        "APP_FIXTURE_IDENTITY": "cw_org_a",
+        "SPRING_DATASOURCE_HIKARI_CONNECTIONINITSQL": "SET lock_timeout = '120s'"
+      }
+    },
+    "pm_org_a_slow": {
+      "type": "stdio",
+      "command": "java",
+      "args": [
+        "-jar",
+        "target/community-bridge.jar"
+      ],
+      "env": {
+        "APP_FIXTURE_IDENTITY": "pm_org_a",
+        "SPRING_DATASOURCE_HIKARI_CONNECTIONINITSQL": "SET lock_timeout = '120s'"
+      }
+    },
+    "finance_org_a_slow": {
+      "type": "stdio",
+      "command": "java",
+      "args": [
+        "-jar",
+        "target/community-bridge.jar"
+      ],
+      "env": {
+        "APP_FIXTURE_IDENTITY": "finance_org_a",
+        "SPRING_DATASOURCE_HIKARI_CONNECTIONINITSQL": "SET lock_timeout = '120s'"
+      }
+    }
+  }
+}
