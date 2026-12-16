@@ -1,5 +1,7 @@
 # Codex prompt: Phase 1
 
+> **Superseded** by [codex-kickoff-prompt.md](codex-kickoff-prompt.md), which runs all phases. Use this only to run Phase 1 by itself.
+
 ```text
 Read AGENTS.md, PLANS.md and docs/architecture.md completely before changing anything.
 

@@ -9,7 +9,9 @@ Headless MCP server for nonprofit emergency assistance funding. Java 21, Spring 
 3. `docs/data-model-and-seeding.md`, `docs/testing-strategy.md`
 4. `PLANS.md`: the current phase
 
-Never edit these documents or change an approved decision. If something is wrong, missing or impossible, stop, explain it with evidence, propose a change and wait.
+If two documents disagree, the order above decides; report the disagreement. Never edit these documents or change an approved decision without the developer's yes. If something is wrong, missing or impossible, explain it with evidence, propose a change and wait. After a yes, make the change and add a row to the specification's revision history.
+
+You may edit without asking: `README.md`, `SETUP.md`, `manual-test-cases/`, `docs/ai-log.md`, `docs/progress.md`, `docs/traceability.md`.
 
 ## Coding standards
 
@@ -38,12 +40,15 @@ Never edit these documents or change an approved decision. If something is wrong
 
 ## Working method
 
-- Do only the requested phase, then stop. Do not start the next one.
+- Default: do only the requested phase, then stop.
+- **Continuous run** (only when the developer's prompt says so): do the phases in order; start the next one only after the current one passes its acceptance criteria.
+- Keep `docs/progress.md` current (phase, status, last commands and results, open questions), so a new session can resume.
 - Inspect existing files before changing them.
 - Check library APIs against the resolved jars; do not guess method names.
 - Run relevant tests after each meaningful change.
 - A phase is complete only after `./mvnw test`, and from Phase 2 `./mvnw verify`. On Windows use `.\mvnw.cmd`.
-- Do not commit; propose a commit message. The developer reviews and commits.
+- Default: do not commit; propose a commit message. In a continuous run, commit after each phase that passes.
+- Never push, force, rebase or rewrite history unless the developer says so.
 
 ## End-of-phase report
 

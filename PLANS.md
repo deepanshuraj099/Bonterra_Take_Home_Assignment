@@ -8,11 +8,12 @@ Java paths are under `src/main/java/com/communitybridge/` (main) and `src/test/j
 
 - Install **JDK 21** and set `JAVA_HOME` and the IntelliJ SDK. The libraries in this stack predate JDK 27.
 - Start Docker Desktop. Host port **5433** is used because 5432 is taken.
-- Review the documents and commit them: `git add AGENTS.md PLANS.md docs; git commit -m "docs: initial specification and plan" -- AGENTS.md PLANS.md docs`
+- Install **Node.js LTS** for the manual scenarios.
+- The specification and plan are committed (`91c09be`), before any implementation.
 
-## Review gate after every phase (developer)
+## Review gate after every phase
 
-Read the diff against the phase's file list; rerun the commands yourself; check rules 1-13 of AGENTS.md; log one line in `docs/ai-log.md` (prompt, result, correction, evidence, minutes); commit.
+In a continuous run Codex does this itself and the developer spot-checks. Read the diff against the phase's file list; rerun the commands; check rules 1-14 of AGENTS.md; log one line in `docs/ai-log.md` (prompt, result, correction, evidence, minutes); commit.
 
 ## Time gates and cut order
 
