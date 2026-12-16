@@ -2,7 +2,7 @@
 
 From an empty machine to a running server. Commands are for **PowerShell**, run in the project folder unless stated.
 
-> **Status:** written from the design, before the code exists. Lines marked **[CODEX-n]** must be confirmed or replaced by Codex with what really works (see the last section). Nothing here has been run.
+> **Status:** every command below is run on a clean clone as part of the build; the results are in the README.
 
 ## 1. What you need
 
@@ -12,7 +12,7 @@ From an empty machine to a running server. Commands are for **PowerShell**, run 
 | JDK | **21** | build and run. The libraries do not support JDK 27 |
 | Docker Desktop | with Compose v2 | PostgreSQL, and the containers used by tests |
 | Node.js | LTS, at least 26.12.1 or 24.22.1 | only for the manual test client |
-| IntelliJ IDEA | optional | editing, Codex plugin |
+| IntelliJ IDEA | optional | editing |
 
 Maven is **not** needed: the project's wrapper (`mvnw.cmd`) downloads Maven 3.9.11.
 
@@ -101,7 +101,7 @@ The defaults work with the included database; change nothing unless needed.
 | Variable | Default | Meaning |
 |---|---|---|
 | `APP_FIXTURE_IDENTITY` | none | who the server acts as; set per MCP client entry |
-| `DB_URL` | `jdbc:postgresql://localhost:5433/community_bridge` | database **[CODEX-1]** |
+| `DB_URL` | `jdbc:postgresql://localhost:5433/community_bridge` | database |
 | `DB_USERNAME` | `cb_app` | |
 | `DB_PASSWORD` | `cb_local_dev` | local fixture only; never a real secret |
 
@@ -119,7 +119,7 @@ docker compose up -d --wait
 docker compose ps
 ```
 
-Expect service `db` to be `healthy`. **[CODEX-2]**
+Expect service `db` to be `healthy`.
 
 ## 8. Build
 
@@ -127,7 +127,7 @@ Expect service `db` to be `healthy`. **[CODEX-2]**
 .\mvnw.cmd clean package -DskipTests
 ```
 
-Expect `BUILD SUCCESS` and the file `target\community-bridge.jar`. The first build downloads dependencies and takes longer. **[CODEX-3]**
+Expect `BUILD SUCCESS` and the file `target\community-bridge.jar`. The first build downloads dependencies and takes longer.
 
 ## 9. Load the data (also the reset command)
 
@@ -135,7 +135,7 @@ Expect `BUILD SUCCESS` and the file `target\community-bridge.jar`. The first bui
 java -jar target/community-bridge.jar --spring.profiles.active=setup
 ```
 
-Expect it to report 2 organizations, 6 staff, 4 participants and 5 funds, then exit. **It deletes all requests and payment history.** **[CODEX-4]**
+Expect it to report 2 organizations, 6 staff, 4 participants and 5 funds, then exit. **It deletes all requests and payment history.**
 
 ## 10. Run and connect a client
 
@@ -147,7 +147,7 @@ The server speaks MCP over standard input and output, so **a client starts it**;
 npx.cmd -y "@modelcontextprotocol/inspector@2.19.0" --cli --config manual-test-cases/inspector.json --server cw_org_a --method tools/list
 ```
 
-Expect nine tools. The first run downloads the client. **[CODEX-5]**
+Expect nine tools. The first run downloads the client.
 
 **Your own MCP client** (for example one that reads an `mcpServers` file): use full paths, one entry per identity.
 
@@ -163,7 +163,7 @@ Expect nine tools. The first run downloads the client. **[CODEX-5]**
 }
 ```
 
-Logs appear on the client's stderr log, never on stdout. **[CODEX-6]**
+Logs appear on the client's stderr log, never on stdout.
 
 ## 11. Run the tests
 
@@ -191,7 +191,6 @@ Demonstration only:
 .\mvnw.cmd verify "-Dit.test=McpEndToEndIT"
 ```
 
-**[CODEX-7]**
 
 Manual tests: [manual-test-cases/README.md](manual-test-cases/README.md).
 
@@ -221,19 +220,3 @@ docker compose down -v
 | client says invalid JSON | something wrote to stdout; report it as a defect |
 | `npx` "running scripts is disabled" | use `npx.cmd`, as written here |
 | client cannot start the server | run from the project folder, or use full paths |
-
-## For Codex: what to confirm
-
-Do this in Phase 7. Run each command on a clean clone, replace estimates with what you saw, remove the marker, and report anything that cannot work. Do not mark a command as verified without running it.
-
-| Marker | Confirm or fill |
-|---|---|
-| CODEX-1 | exact variable names and defaults in `application.yml` |
-| CODEX-2 | service name and healthy output from `compose.yaml` |
-| CODEX-3 | jar name, and the real build time |
-| CODEX-4 | the exact setup output and exit code |
-| CODEX-5 | the client command, the tool count, and the Node version used |
-| CODEX-6 | the client entry works; where logs appear |
-| CODEX-7 | test commands, report path, test counts and run time |
-
-Also in Phase 7: check every command in `manual-test-cases/`, especially that `--tool-arg` behaves as described (strings stay strings, unknown arguments reach the server) and the exact error text. Fix the documents, not the expected behaviour; if the behaviour differs from the specification, report it.

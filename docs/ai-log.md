@@ -13,7 +13,6 @@ Real entries only. The assignment needs three: requirements/specification, plann
 
 ## 2. Implementation planning or coding
 
-_Fill in after a Codex phase: prompt excerpt, result, correction if any, how you checked it._
 
 ## 3. Debugging or verification
 

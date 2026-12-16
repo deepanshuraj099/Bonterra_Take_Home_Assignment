@@ -7,11 +7,10 @@ Headless MCP server for nonprofit emergency assistance funding. Java 21, Spring 
 1. `docs/specification.md` and `docs/mcp-tools.md`: behaviour and contracts
 2. `docs/architecture.md`: structure, schema, transactions
 3. `docs/data-model-and-seeding.md`, `docs/testing-strategy.md`
-4. `PLANS.md`: the current phase
 
 If two documents disagree, the order above decides; report the disagreement. Never edit these documents or change an approved decision without the developer's yes. If something is wrong, missing or impossible, explain it with evidence, propose a change and wait. After a yes, make the change and add a row to the specification's revision history.
 
-You may edit without asking: `README.md`, `SETUP.md`, `manual-test-cases/`, `docs/ai-log.md`, `docs/progress.md`, `docs/traceability.md`.
+You may edit without asking: `README.md`, `SETUP.md`, `manual-test-cases/`, `docs/ai-log.md`, `docs/traceability.md`.
 
 ## Coding standards
 
@@ -40,23 +39,10 @@ You may edit without asking: `README.md`, `SETUP.md`, `manual-test-cases/`, `doc
 
 ## Working method
 
-- Default: do only the requested phase, then stop.
-- **Continuous run** (only when the developer's prompt says so): do the phases in order; start the next one only after the current one passes its acceptance criteria.
-- Keep `docs/progress.md` current (phase, status, last commands and results, open questions), so a new session can resume.
 - Inspect existing files before changing them.
 - Check library APIs against the resolved jars; do not guess method names.
-- Run relevant tests after each meaningful change.
-- A phase is complete only after `./mvnw test`, and from Phase 2 `./mvnw verify`. On Windows use `.\mvnw.cmd`.
-- Default: do not commit; propose a commit message. In a continuous run, commit after each phase that passes.
-- Never push, force, rebase or rewrite history unless the developer says so.
-
-## End-of-phase report
-
-1. Files created, changed, deleted
-2. Commands run and their actual results (test counts, failures)
-3. Checks not run, and why
-4. Known failures and limitations
-5. Deviations from the documents
-6. Proposed commit message
+- Run relevant tests after each meaningful change, and `./mvnw clean verify` before every commit (`.\mvnw.cmd` on Windows).
+- Commit in small steps with tests. Push only when the developer asks. Never rewrite published history.
+- Report the commands run and their real results, what was not checked, and any deviation from the documents.
 
 Never say something passed unless you ran it.
