@@ -80,7 +80,7 @@ It cannot be eliminated. Keep people approving money, check what was asked again
 
 ## 3. Testing
 
-| Level | Today (planned) | Next |
+| Level | Today | Next |
 |---|---|---|
 | Unit | rules, parsing, validation | coverage report, mutation testing on money and state rules |
 | Integration | real PostgreSQL, concurrency, roles | migration tests from the previous version, schema contract tests |

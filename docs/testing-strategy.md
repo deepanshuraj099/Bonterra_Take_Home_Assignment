@@ -1,6 +1,6 @@
 # Testing Strategy
 
-Nothing below has been run yet. The full scenario list is in [test-cases.md](test-cases.md).
+Scenarios: [test-cases.md](test-cases.md). Latest results: [README](../README.md#results-2026-12-17-windows-11).
 
 ## Approach
 
@@ -8,7 +8,7 @@ JUnit 5 against a **real PostgreSQL** (Testcontainers `postgres:17.9-alpine`), a
 
 | Level | What it proves | Speed |
 |---|---|---|
-| Unit (`*Test`) | money parsing, state rules, argument validation, identity resolution | seconds, no Docker |
+| Unit (`*Test`) | money parsing, state rules, argument validation | seconds, no Docker |
 | Integration (`*IT`) | roles, tenant isolation, transactions, constraints, concurrency, seeding | most scenarios |
 | One MCP end-to-end (`McpEndToEndIT`) | real stdio processes, discovery, the workflow; also the demo | a few server starts |
 
@@ -56,24 +56,23 @@ The property lets later tests run after a failure, so the report is complete. **
 
 `TestReportListener` (in `src/test/java/com/communitybridge/support`) implements JUnit's `TestExecutionListener`, is registered in `src/test/resources/META-INF/services/org.junit.platform.launcher.TestExecutionListener`, and appends to the file from both the Surefire and Failsafe runs. It records failed containers too, so a database that never started is visible. It needs the `junit-platform-launcher` test dependency (version from the Boot parent).
 
-**Time budget:** a full run should take under 5 minutes after the first download of dependencies and the image. This is an estimate to check in Phase 5; if it is exceeded, look first at repeated context or container starts.
+**Time budget:** a full run takes about 2 minutes after the first download of dependencies and the image (measured on the development machine). About half of it is starting server processes in the end-to-end test.
 
 ## Test classes
 
 | ID | Class | Covers |
 |---|---|---|
 | TEST-001 | `MoneyTest` | parsing and formatting |
-| TEST-002 | `AssistanceRequestStateTest` | every state × operation pair |
-| TEST-003 | `FundAccountingTest` | available calculation and decimal arithmetic |
+| TEST-002 | `RequestStatusTest` | every state × operation pair |
 | TEST-004 | `ToolArgumentsTest` | required, types, patterns, unknown arguments |
-| TEST-005 | `CallerResolverTest` (Mockito) | missing, blank, unknown, valid identity |
-| TEST-006 | `SeedValidatorTest` | each workbook rule |
 | TEST-101 | `SchemaIT` | migration and each constraint |
 | TEST-102 | `SeedImportIT` | load, repeat reset, rejected workbook |
 | TEST-103 | `SecurityIT` | identity, role matrix, tenant isolation |
 | TEST-104 | `WorkflowIT` | lookups, money, state, idempotency, rollback |
 | TEST-105 | `ConcurrencyIT` | competing operations |
 | TEST-201 | `McpEndToEndIT` | MCP over stdio, demonstration |
+
+Three planned unit test classes (fund arithmetic, identity resolution, workbook rules) were not written: `WorkflowIT`, `SecurityIT` and `SeedImportIT` cover the same rules on the real database.
 
 `assertReconciled()`: for each fund, `committed = ΣRESERVATION − ΣPAYMENT`, `paid = ΣOPENING_PAID + ΣPAYMENT`, `committed + paid <= allocated`.
 
@@ -88,25 +87,10 @@ Firing two threads can pass by luck, so force the overlap:
 
 For approve against reject, lock the request row instead. Also run the unforced race 20 times.
 
-**Check that the test can fail:** temporarily remove the balance condition from the reserve update and run TEST-105. It must fail (the loser hits the `CHECK` and returns `INTERNAL_ERROR` instead of `INSUFFICIENT_FUNDS`). Then remove `@Lock` from the request query instead; the same-request races must fail. Record both results and restore.
+**Check that the test can fail:** temporarily remove the balance condition from the reserve update and run TEST-105. It must fail (the loser hits the `CHECK` and returns `INTERNAL_ERROR` instead of `INSUFFICIENT_FUNDS`). Then remove `@Lock` from the request query instead; the same-request races must fail. Both were done on throwaway copies, plus the role check and the nonprofit filter; results are in the [README](../README.md#competing-approvals).
 
 ## MCP end-to-end
 
-`McpSyncClient` over `StdioClientTransport`; no service is called directly. Each process runs `java -jar target/community-bridge.jar` with the same `DB_*` values and its own `APP_FIXTURE_IDENTITY`: run `setup`, list the tools, case worker creates, manager approves, finance pays, read the request and summary, check the rows by JDBC. The test prints each call and result, so `./mvnw verify -Dit.test=McpEndToEndIT` is the demonstration.
+`McpSyncClient` over `StdioClientTransport`; no service is called directly. Each process runs `java -jar target/community-bridge.jar` with the same `DB_*` values and its own `APP_FIXTURE_IDENTITY`: run `setup`, list the tools, case worker creates, manager approves, finance pays, read the request and summary, restart a server and read again. The test prints each call and result, so `./mvnw verify -Dit.test=McpEndToEndIT` is the demonstration.
 
-## Requirement-to-test matrix
-
-| Requirement | Tests |
-|---|---|
-| REQ-001, REQ-002, REQ-007, REQ-008 | TEST-103, 104, 201 |
-| REQ-003, REQ-009 | TEST-104, 201 |
-| REQ-004, REQ-005, REQ-006 | TEST-002, 104, 201 |
-| FIN-001, FIN-004, FIN-005 | TEST-003, 104 |
-| FIN-002 | TEST-001, 004, 101 |
-| FIN-003 | TEST-105 |
-| SEC-001, SEC-002 | TEST-005, 103, 201 |
-| SEC-003, SEC-004, SEC-005 | TEST-004, 103, 201 |
-| MCP-001, MCP-002 | TEST-201 |
-| MCP-003 | TEST-103, 104 |
-| NFR-001, NFR-002, NFR-003 | TEST-101, 102, 201 |
-| NFR-004 | clean-clone run of the README commands |
+Requirement-to-test mapping: [traceability.md](traceability.md).

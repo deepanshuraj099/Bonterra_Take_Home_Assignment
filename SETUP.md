@@ -2,7 +2,7 @@
 
 From an empty machine to a running server. Commands are for **PowerShell**, run in the project folder unless stated.
 
-> **Status:** every command below is run on a clean clone as part of the build; the results are in the README.
+> **Status:** sections 7 to 10 were run on a clean clone on Windows 11 on 2026-12-17. Installing the tools on an empty machine (section 2) was not tested.
 
 ## 1. What you need
 
@@ -190,7 +190,6 @@ Demonstration only:
 ```powershell
 .\mvnw.cmd verify "-Dit.test=McpEndToEndIT"
 ```
-
 
 Manual tests: [manual-test-cases/README.md](manual-test-cases/README.md).
 

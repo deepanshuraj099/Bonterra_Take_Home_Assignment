@@ -1,6 +1,6 @@
 # Manual Test Cases
 
-Step-by-step checks of the scenarios named in the assignment, run by hand through a real MCP client. **They have not been run yet:** the application is not built. Expected results come from [the specification](../docs/specification.md); if a run differs, first decide whether the code or this page is wrong.
+Step-by-step checks of the scenarios named in the assignment, run through a real MCP client. Expected results come from [the specification](../docs/specification.md); if a run differs, first decide whether the code or this page is wrong.
 
 ## Scenario files and source coverage
 
@@ -54,6 +54,10 @@ Invoke-Mcp cw_org_a --method tools/list
 Idempotency keys (8 to 64 letters, digits, `_` or `-`) must be new for each new request. Every scenario starts with `Reset-Data`, so keys can be reused between scenarios.
 
 ## Result record
+
+**Run by the AI agent, 2026-12-17.** All ten scenarios passed: 148 checks, commit `14dd676`, on a clean clone, through MCP Inspector 2.19.0. A script ran the calls on these pages and compared each result. Differences from the pages: in scenario 08 a SQL script held the row and released it once two callers were waiting, instead of a person in `psql`; in scenario 10 the broken workbook was made by a script, outside the project folder.
+
+**Run by a person** (fill in by hand; not done yet):
 
 | Scenario | Date | Tester | Result (Pass/Fail) | Notes |
 |---|---|---|---|---|

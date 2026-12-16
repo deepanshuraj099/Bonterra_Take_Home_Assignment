@@ -1,6 +1,6 @@
 # MCP Tool Contracts
 
-Part of the [specification](specification.md). Each schema below is stored verbatim as `src/main/resources/mcp/<tool>.input.json` and `<tool>.output.json`. Tools are registered programmatically as `SyncToolSpecification` beans (not `@McpTool`), so these files are the exact contract clients see.
+Part of the [specification](specification.md). Each schema below is stored verbatim as `src/main/resources/mcp/<tool>.input.json` and `<tool>.output.json`. Tools are registered programmatically, as one bean holding a list of `SyncToolSpecification` (not `@McpTool`), so these files are the exact contract clients see.
 
 ## Result and error envelope
 

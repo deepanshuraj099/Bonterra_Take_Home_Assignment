@@ -1,6 +1,6 @@
 # Emergency Assistance Funding: Specification
 
-Version 1.0 (initial, written before implementation). Tool contracts in [mcp-tools.md](mcp-tools.md) are part of this specification.
+Version 1.2. Version 1.0 was written before implementation; changes are listed at the end. Tool contracts in [mcp-tools.md](mcp-tools.md) are part of this specification.
 
 Source tags: **[A]** assignment, **[P]** project preference, **[D]** design decision, **[?]** assumption to confirm.
 
@@ -88,7 +88,7 @@ These errors include `currentStatus`, so a client that lost a response can tell 
 | Field | Rule |
 |---|---|
 | amount | JSON **string** matching `^(0|[1-9][0-9]{0,11})(\.[0-9]{1,2})?$` and greater than 0. Numbers, signs, exponents, separators, spaces and 3+ decimals are rejected. |
-| purpose | 1 to 500 characters after trim. Stored and returned as data only. |
+| purpose | 1 to 500 characters after trim, no NUL character. Stored and returned as data only. |
 | idempotencyKey | `^[A-Za-z0-9_-]{8,64}$` |
 | requestId | UUID |
 | participantId, fundId | 1 to 32 characters `[A-Za-z0-9_-]` |
@@ -147,9 +147,12 @@ Fund `F-A-RENT` allocation 10000.00, unused. Fund `F-A-UTIL` allocation 500.00.
 
 1. Should rejection record a reason? 2. Are there approval limits or a second approver? 3. Do funds restrict purpose or have expiry dates? 4. Must unpaid approvals be releasable (cancellation is out of scope now)? 5. Are opening commitments needed from the old spreadsheets? 6. What participant data is sensitive, and how long is it kept?
 
+Implementation tasks, gates and review of AI-written code: [implementation-plan.md](implementation-plan.md).
+
 ## 10. Revision history
 
 | Date | Version | Change | Reason |
 |---|---|---|---|
 | 2026-12-17 | 1.0 | Initial specification | |
 | 2026-12-17 | 1.1 | Lookups by ID or list all, name filtering removed; retrieval behaviour spelled out; corrected the failed-approval rule | Developer review: names do not identify a record. Self-review: no operation releases funds |
+| 2026-12-17 | 1.2 | During implementation: NUL refused in purpose; test and bean names in the supporting documents match the code | PostgreSQL text cannot store NUL, so it caused INTERNAL_ERROR instead of INVALID_INPUT |

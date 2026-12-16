@@ -18,8 +18,9 @@ Use `"<ID> <Scenario>"` as each `@DisplayName` (or parameterized `name`), so rep
 | TC-VAL-10 | Bad idempotency key: too short, too long, bad characters | INVALID_INPUT | 2 |
 | TC-VAL-11 | Bad requestId, participantId or fundId format | INVALID_INPUT | 2 |
 | TC-VAL-12 | Unknown status; limit 0, 101 or not a whole number | INVALID_INPUT | 2 |
+| TC-VAL-13 | Purpose containing a NUL character | INVALID_INPUT | 2 |
 
-## Identity, roles, tenants (`CallerResolverTest`, `SecurityIT`)
+## Identity, roles, tenants (`SecurityIT`)
 
 | ID | Scenario | Expected | P |
 |---|---|---|---|
@@ -48,7 +49,7 @@ Use `"<ID> <Scenario>"` as each `@DisplayName` (or parameterized `name`), so rep
 | TC-LST-03 | List beyond the limit | limit applied, truncated true | 2 |
 | TC-LST-04 | List with no matches | empty, truncated false | 2 |
 
-## State and money (`AssistanceRequestStateTest`, `FundAccountingTest`, `WorkflowIT`)
+## State and money (`RequestStatusTest`, `WorkflowIT`)
 
 | ID | Scenario | Expected | P |
 |---|---|---|---|
@@ -62,6 +63,7 @@ Use `"<ID> <Scenario>"` as each `@DisplayName` (or parameterized `name`), so rep
 | TC-FIN-07 | Many cent amounts such as 0.10 + 0.20 | exact totals | 2 |
 | TC-FIN-08 | Summary with opening paid; totals | totals equal the sum of funds | 1 |
 | TC-FIN-09 | Ledger insert fails during approval | everything rolled back | 2 |
+| TC-FIN-10 | Pay when the reservation is missing (corrupted data) | INTERNAL_ERROR with reference ID, no change | 2 |
 
 ## Idempotency (`WorkflowIT`)
 
@@ -86,8 +88,9 @@ Use `"<ID> <Scenario>"` as each `@DisplayName` (or parameterized `name`), so rep
 | TC-CON-04 | Pay the same request twice at once | one payment | 1 |
 | TC-CON-05 | Two creates with the same key at once | one row, same requestId | 2 |
 | TC-CON-06 | Row held longer than the lock timeout | CONCURRENT_MODIFICATION, no change | 2 |
+| TC-CON-07 | TC-CON-01 without forcing the overlap, 20 runs | same result every time | 2 |
 
-## Data and seeding (`SeedValidatorTest`, `SchemaIT`, `SeedImportIT`)
+## Data and seeding (`SchemaIT`, `SeedImportIT`)
 
 | ID | Scenario | Expected | P |
 |---|---|---|---|
@@ -96,6 +99,7 @@ Use `"<ID> <Scenario>"` as each `@DisplayName` (or parameterized `name`), so rep
 | TC-DAT-03 | Invalid workbook: duplicate ID, numeric cell, unknown org, missing role, non-zero committed, missing column | all errors reported, data unchanged | 1 |
 | TC-DAT-04 | Bad SQL: negative, overspent, cross-org link, duplicate ledger row, 10.005 | rejected by the database | 1 |
 | TC-DAT-05 | Server restart | data still there, nothing reset | 1 |
+| TC-DAT-06 | Workbook file missing | reported, data unchanged | 2 |
 
 ## MCP protocol (`McpEndToEndIT`)
 

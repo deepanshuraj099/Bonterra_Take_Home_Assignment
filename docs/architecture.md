@@ -36,7 +36,7 @@ flowchart LR
 | ADR-07 | `spring-security-core` and `-config` only, method security | No web filter chain exists under stdio. |
 | ADR-08 | Excel import with Apache POI 5.5.1, time-boxed | Developer requirement; kept to four fixed sheets. |
 
-Pinned versions: PostgreSQL image `postgres:17.9-alpine`; Flyway, JDBC driver, Testcontainers 1.21.4, JUnit, Mockito and Spring Security come from the Boot parent; Maven 3.9.11 through the wrapper.
+Pinned versions: PostgreSQL image `postgres:17.9-alpine`; Flyway, JDBC driver, Testcontainers 1.21.4, JUnit and Spring Security come from the Boot parent; Maven 3.9.11 through the wrapper.
 
 ## 3. Package structure (`com.communitybridge`)
 
@@ -44,7 +44,7 @@ Pinned versions: PostgreSQL image `postgres:17.9-alpine`; Flyway, JDBC driver, T
 |---|---|
 | `CommunityBridgeApplication` | Entry point |
 | `config.SecurityConfig` | `@EnableMethodSecurity` |
-| `config.McpToolConfig` | Beans exposing the tool specifications |
+| `config.McpToolConfig` | One `List<SyncToolSpecification>` bean with all nine tools. Spring AI ignores single `SyncToolSpecification` beans |
 | `security.Role`, `CallerPrincipal` | Role enum; record(staffId, organizationId, role) |
 | `security.CallerResolver` | Configured identity → staff row → principal, on every call |
 | `security.CurrentCaller` | Services read the principal from `SecurityContextHolder` |
@@ -236,7 +236,7 @@ Two simultaneous calls with the same key: the second insert waits on the unique 
 
 **Authentication:** `APP_FIXTURE_IDENTITY` (set by the launcher) → `CallerResolver` loads the staff row → `UsernamePasswordAuthenticationToken.authenticated(principal, null, ROLE_x)`. Missing or unknown → UNAUTHENTICATED; the server still starts so the failure is visible to the client.
 
-**Authorization:** `@PreAuthorize("hasRole('PROGRAM_MANAGER')")` and similar on every public service method. **Isolation:** services take the organization only from `CurrentCaller`; every query filters on it.
+**Authorization:** `@PreAuthorize("hasRole('PROGRAM_MANAGER')")` and similar on every method that changes data. Reads are open to all three roles and need only an authenticated caller. **Isolation:** services take the organization only from `CurrentCaller`; every query filters on it.
 
 **Threading:** tool handlers may run on a different thread from startup, and `SecurityContextHolder` is thread-local. So `ToolExecutor` sets the context on the handling thread for each call and clears it in `finally`.
 
