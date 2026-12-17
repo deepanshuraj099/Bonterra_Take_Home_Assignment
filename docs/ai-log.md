@@ -29,7 +29,7 @@ Real entries only. The assignment needs three: requirements/specification, plann
 
 ## Time log (2026-12-17)
 
-From commit and session timestamps, except the first row, which is the developer's own figure. This is elapsed time, so it includes short waits.
+From commit and session timestamps, except the first row, which is the developer's own figure. This is elapsed time, not active time: the second row includes a 34-minute gap with no session activity (00:47 to 01:21), and the 29 minutes of manual scenarios ran mostly unattended.
 
 | Block | Clock | Minutes |
 |---|---|---|
@@ -40,4 +40,4 @@ From commit and session timestamps, except the first row, which is the developer
 | Steer, test, break on purpose, fix | 02:17 to 02:44 | 27 |
 | Manual scenarios on a fresh clone (scripted), final push | 02:44 to 03:13 | 29 |
 | **Working submission** | | **179** |
-| Later: README, checklist and Javadoc, no change in behaviour | 07:22 to about 07:52 | about 30 |
+| Later: README, checklist and Javadoc, no change in behaviour | 07:22 to about 07:50 | about 30 |

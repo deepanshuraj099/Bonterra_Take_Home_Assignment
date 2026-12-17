@@ -1,6 +1,6 @@
 # Emergency Assistance Funding: Specification
 
-Version 1.2. Version 1.0 was written before implementation; changes are listed at the end. These documents are part of it:
+Version 1.3. Version 1.0 was written before implementation; changes are listed at the end. These documents are part of it:
 
 | Part | Where |
 |---|---|
@@ -161,3 +161,4 @@ Fund `F-A-RENT` allocation 10000.00, unused. Fund `F-A-UTIL` allocation 500.00.
 | 2026-12-17 | 1.0 | Initial specification | |
 | 2026-12-17 | 1.1 | Lookups by ID or list all, name filtering removed; retrieval behaviour spelled out; corrected the failed-approval rule | Developer review: names do not identify a record. Self-review: no operation releases funds |
 | 2026-12-17 | 1.2 | During implementation: NUL refused in purpose; test and bean names in the supporting documents match the code | PostgreSQL text cannot store NUL, so it caused INTERNAL_ERROR instead of INVALID_INPUT |
+| 2026-12-17 | 1.3 | Table of companion documents added at the top; no requirement changed | Readers could not see where the interface, data model and security parts are |
