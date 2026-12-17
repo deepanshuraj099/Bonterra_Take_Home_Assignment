@@ -51,16 +51,17 @@ flowchart TD
 
 ## Time log (2026-12-17)
 
-From commit and session timestamps, except the first row, which is the developer's own figure. This is elapsed time, not active time: the second row includes a 34-minute gap with no session activity (00:47 to 01:21), and the 29 minutes of manual scenarios ran mostly unattended. Drafting the prompt with Gemini and ChatGPT happened before the session and was not timed, so it is **not included** in the 179 minutes.
+From commit and session timestamps, except the first two rows, which are the developer's own figures. This is elapsed time, not active time: the design review row includes a 34-minute gap with no session activity (00:47 to 01:21), and the 29 minutes of manual scenarios ran mostly unattended.
 
 | Block | Clock | Minutes |
 |---|---|---|
-| Draft the prompt with Gemini and ChatGPT | before the session | not timed |
+| Draft the prompt with Gemini and ChatGPT | before the session | about 20 |
 | Read the assignment line by line | before the session | 20 |
 | Brainstorm with AI, review the first design | 00:34 to 01:21 | 47 |
 | Plan: requirements, HLD, LLD, data model, workbook, test scenarios | 01:21 to 02:00 | 39 |
 | Implementation by the AI agent | 02:00 to 02:17 | 17 |
 | Steer, test, break on purpose, fix | 02:17 to 02:44 | 27 |
 | Manual scenarios on a fresh clone (scripted), final push | 02:44 to 03:13 | 29 |
-| **Working submission** | | **179** |
+| **Working submission, elapsed** | | **199** |
+| Without the 34-minute gap | | 165 |
 | Later: README, checklist and Javadoc, no change in behaviour | 07:22 to about 07:50 | about 30 |
