@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+/** Untrusted input is refused at the door, with the name of the bad field. */
 class ToolArgumentsTest {
 
     private static ToolArguments args(Map<String, Object> values) {

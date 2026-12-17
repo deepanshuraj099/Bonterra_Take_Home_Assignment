@@ -27,6 +27,7 @@ public final class ToolArguments {
         this.values = values == null ? Map.of() : values;
     }
 
+    /** Refuses arguments the tool does not declare, such as {@code role}, instead of ignoring them. */
     public void rejectUnknown(String... allowed) {
         Set<String> known = Set.of(allowed);
         for (String key : values.keySet()) {
@@ -52,6 +53,7 @@ public final class ToolArguments {
         return UUID.fromString(text);
     }
 
+    /** A positive amount. It must be text, because a JSON number may already have lost precision. */
     public BigDecimal requiredMoney(String key) {
         Object raw = values.get(key);
         if (!(raw instanceof String text)) {
@@ -64,6 +66,7 @@ public final class ToolArguments {
         return amount;
     }
 
+    /** An idempotency key of 8 to 64 safe characters. */
     public String requiredKey(String key) {
         String text = requiredString(key);
         if (!KEY.matcher(text).matches()) {
@@ -72,6 +75,7 @@ public final class ToolArguments {
         return text;
     }
 
+    /** Trimmed text. Stored as data only; it is never interpreted. */
     public String requiredText(String key, int maxLength) {
         String raw = requiredString(key);
         if (raw.indexOf('\0') >= 0) {
@@ -88,6 +92,7 @@ public final class ToolArguments {
         return text;
     }
 
+    /** A list limit from 1 to 100; 50 when absent. */
     public int optionalLimit() {
         Object raw = values.get("limit");
         if (raw == null) {

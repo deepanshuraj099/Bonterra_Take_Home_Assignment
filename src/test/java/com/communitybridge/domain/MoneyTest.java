@@ -7,6 +7,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+/** Amounts are accepted only when they are exact to the cent. Nothing is rounded. */
 class MoneyTest {
 
     @ParameterizedTest(name = "TC-VAL-01 Amount {0} is accepted as {1}")

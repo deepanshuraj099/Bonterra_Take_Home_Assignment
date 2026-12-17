@@ -16,6 +16,7 @@ public class DirectoryTools {
         this.directory = directory;
     }
 
+    /** {@code lookup_participant}, for every role. */
     public SyncToolSpecification lookupParticipant() {
         return specs.tool("lookup_participant",
                 "Get one participant of your nonprofit by ID, or list them all when no ID is given.", true, args -> {
@@ -24,6 +25,7 @@ public class DirectoryTools {
                 });
     }
 
+    /** {@code lookup_fund}, for every role. */
     public SyncToolSpecification lookupFund() {
         return specs.tool("lookup_fund",
                 "Get one fund of your nonprofit by ID, or list them all when no ID is given, with current balances.", true,

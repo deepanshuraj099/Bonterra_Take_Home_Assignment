@@ -18,6 +18,7 @@ public class SeedImporter {
         this.jdbc = jdbc;
     }
 
+    /** Deletes everything, requests and ledger included, and loads the workbook data. */
     @Transactional
     public void replaceAll(SeedData data) {
         jdbc.execute("TRUNCATE fund_ledger, assistance_request, fund, participant, staff, organization RESTART IDENTITY");

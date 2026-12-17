@@ -6,6 +6,7 @@ import java.util.Optional;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+/** Participants of one nonprofit at a time. */
 public interface ParticipantRepository extends JpaRepository<Participant, String> {
 
     Optional<Participant> findByIdAndOrganizationId(String id, String organizationId);

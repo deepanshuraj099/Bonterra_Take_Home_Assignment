@@ -21,6 +21,7 @@ public record RequestDto(
         String paidBy,
         String paidAt) {
 
+    /** Copies a request. Steps that have not happened yet stay null and are left out of the JSON. */
     public static RequestDto from(AssistanceRequest r) {
         return new RequestDto(
                 r.getId().toString(),

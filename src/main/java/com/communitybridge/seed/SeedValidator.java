@@ -21,6 +21,11 @@ public class SeedValidator {
     private static final Pattern ID = Pattern.compile("^[A-Za-z0-9_-]{1,32}$");
     private static final int MAX_NAME = 120;
 
+    /**
+     * Returns clean data, or throws with the complete list of problems.
+     *
+     * @throws SeedException when anything is wrong
+     */
     public SeedData validate(RawWorkbook workbook) {
         List<String> errors = new ArrayList<>(workbook.errors());
 

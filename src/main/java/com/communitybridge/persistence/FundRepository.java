@@ -9,6 +9,12 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+/**
+ * Funds, and the two guarded updates that change their balances.
+ *
+ * <p>Both updates are relative ({@code committed + amount}) and conditional. Writing back a balance that Java
+ * calculated from an earlier read could silently undo another transaction.
+ */
 public interface FundRepository extends JpaRepository<Fund, String> {
 
     Optional<Fund> findByIdAndOrganizationId(String id, String organizationId);

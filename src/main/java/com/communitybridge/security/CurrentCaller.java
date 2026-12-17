@@ -11,6 +11,11 @@ public final class CurrentCaller {
     private CurrentCaller() {
     }
 
+    /**
+     * The caller of the current tool call.
+     *
+     * @throws AppException UNAUTHENTICATED when no caller is set, so a forgotten check fails closed
+     */
     public static CallerPrincipal get() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         if (authentication != null && authentication.getPrincipal() instanceof CallerPrincipal principal) {

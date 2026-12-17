@@ -55,6 +55,13 @@ public class RequestService {
         this.jdbc = jdbc;
     }
 
+    /**
+     * Submits a request. It starts PENDING and reserves nothing.
+     *
+     * <p>The idempotency key makes a retry safe: the same key with the same data returns the original request,
+     * and with different data it is refused. The unique key in the database decides, so this also holds for two
+     * simultaneous calls.
+     */
     @PreAuthorize("hasRole('CASE_WORKER')")
     @Transactional
     public CreateRequestOutput create(String participantId, String fundId, BigDecimal amount, String purpose,
@@ -88,6 +95,18 @@ public class RequestService {
         return new CreateRequestOutput(RequestDto.from(original), true);
     }
 
+    /**
+     * Approves a request and reserves its full amount, or changes nothing.
+     *
+     * <ol>
+     * <li>Lock the request row, then check its state. Two decisions on one request cannot both win.</li>
+     * <li>Reserve with one conditional update. PostgreSQL checks the latest balance, so two approvals cannot
+     * spend the same money.</li>
+     * <li>Write the ledger row in the same transaction.</li>
+     * </ol>
+     *
+     * <p>The lock order is always request, then fund, so two calls cannot block each other for ever.
+     */
     @PreAuthorize("hasRole('PROGRAM_MANAGER')")
     @Transactional
     public DecisionOutput approve(UUID requestId) {
@@ -110,6 +129,7 @@ public class RequestService {
         return new DecisionOutput(RequestDto.from(request), FundDto.from(fund));
     }
 
+    /** Rejects a PENDING request. Uses the same lock as approve, so only one of them can win. */
     @PreAuthorize("hasRole('PROGRAM_MANAGER')")
     @Transactional
     public RequestOutput reject(UUID requestId) {
@@ -120,6 +140,7 @@ public class RequestService {
         return new RequestOutput(RequestDto.from(request));
     }
 
+    /** One request in any state. */
     @Transactional(readOnly = true)
     public RequestOutput get(UUID requestId) {
         AssistanceRequest request = requests.findByIdAndOrganizationId(requestId, CurrentCaller.get().organizationId())
@@ -127,6 +148,7 @@ public class RequestService {
         return new RequestOutput(RequestDto.from(request));
     }
 
+    /** Newest first. Reads one row more than the limit to know whether more exist. */
     @Transactional(readOnly = true)
     public RequestListOutput list(RequestStatus statusOrNull, int limit) {
         String org = CurrentCaller.get().organizationId();

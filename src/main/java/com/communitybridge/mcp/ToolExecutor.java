@@ -42,6 +42,16 @@ public class ToolExecutor {
         this.json = json;
     }
 
+    /**
+     * Runs one tool call as the configured caller.
+     *
+     * <p>The context is set here, not at startup, because calls may run on other threads.
+     *
+     * @param toolName used only in the log
+     * @param handler checks the arguments and calls a service
+     * @param rawArguments untrusted input from the client
+     * @return the result, or an error envelope with a stable code; never throws to the protocol layer
+     */
     public CallToolResult execute(String toolName, Function<ToolArguments, Object> handler, Map<String, Object> rawArguments) {
         try {
             CallerPrincipal caller = callers.resolve();
@@ -91,6 +101,7 @@ public class ToolExecutor {
         }
     }
 
+    /** True for a lock timeout (55P03) or a deadlock (40P01), where a retry is safe. */
     static boolean isLockFailure(Throwable error) {
         for (Throwable t = error; t != null; t = t.getCause()) {
             if (t instanceof PessimisticLockingFailureException) {

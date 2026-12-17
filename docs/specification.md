@@ -1,6 +1,13 @@
 # Emergency Assistance Funding: Specification
 
-Version 1.2. Version 1.0 was written before implementation; changes are listed at the end. Tool contracts in [mcp-tools.md](mcp-tools.md) are part of this specification.
+Version 1.2. Version 1.0 was written before implementation; changes are listed at the end. These documents are part of it:
+
+| Part | Where |
+|---|---|
+| MCP interface: tools, schemas, errors | [mcp-tools.md](mcp-tools.md) |
+| Data model, relationships, exact money | [architecture.md](architecture.md), sections 4 and 5 |
+| Identity enforcement and production security (OAuth) | [architecture.md](architecture.md), section 6 |
+| Tasks, gates, AI delegation | [implementation-plan.md](implementation-plan.md) |
 
 Source tags: **[A]** assignment, **[P]** project preference, **[D]** design decision, **[?]** assumption to confirm.
 
@@ -146,8 +153,6 @@ Fund `F-A-RENT` allocation 10000.00, unused. Fund `F-A-UTIL` allocation 500.00.
 ## 9. Open business questions
 
 1. Should rejection record a reason? 2. Are there approval limits or a second approver? 3. Do funds restrict purpose or have expiry dates? 4. Must unpaid approvals be releasable (cancellation is out of scope now)? 5. Are opening commitments needed from the old spreadsheets? 6. What participant data is sensitive, and how long is it kept?
-
-Implementation tasks, gates and review of AI-written code: [implementation-plan.md](implementation-plan.md).
 
 ## 10. Revision history
 

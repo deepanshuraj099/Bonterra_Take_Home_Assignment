@@ -10,6 +10,12 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
+/**
+ * One request for help. There is no way to edit it: only the status and who acted can change.
+ *
+ * <p>The mark methods do not check the state. The service calls {@link RequestStatus#requireTransition} first,
+ * while it holds the row lock.
+ */
 @Entity
 @Table(name = "assistance_request")
 public class AssistanceRequest {
@@ -60,6 +66,7 @@ public class AssistanceRequest {
     protected AssistanceRequest() {
     }
 
+    /** A new request always starts PENDING and reserves no money. */
     public AssistanceRequest(UUID id, String organizationId, String participantId, String fundId, String purpose,
             BigDecimal amount, String idempotencyKey, String createdBy, Instant createdAt) {
         this.id = id;
@@ -74,18 +81,21 @@ public class AssistanceRequest {
         this.createdAt = createdAt;
     }
 
+    /** Records the approval. The money is reserved separately, in the same transaction. */
     public void markApproved(String staffId, Instant at) {
         this.status = RequestStatus.APPROVED;
         this.decidedBy = staffId;
         this.decidedAt = at;
     }
 
+    /** Records the rejection. This is final and moves no money. */
     public void markRejected(String staffId, Instant at) {
         this.status = RequestStatus.REJECTED;
         this.decidedBy = staffId;
         this.decidedAt = at;
     }
 
+    /** Records the simulated payment. This is final. */
     public void markPaid(String staffId, Instant at) {
         this.status = RequestStatus.PAID;
         this.paidBy = staffId;

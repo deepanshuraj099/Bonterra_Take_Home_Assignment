@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+/** A person who receives help. Seeded data only: intake is out of scope. */
 @Entity
 @Table(name = "participant")
 public class Participant {

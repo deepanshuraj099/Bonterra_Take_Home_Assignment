@@ -6,6 +6,11 @@ import org.springframework.boot.autoconfigure.security.servlet.UserDetailsServic
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.core.env.Profiles;
 
+/**
+ * Entry point. The same jar is the MCP server (default) and the setup command ({@code setup} profile).
+ *
+ * <p>The default user store is excluded because callers are fixture staff, not logins.
+ */
 @SpringBootApplication(exclude = UserDetailsServiceAutoConfiguration.class)
 public class CommunityBridgeApplication {
 

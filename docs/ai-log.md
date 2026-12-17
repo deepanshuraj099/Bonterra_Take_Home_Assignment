@@ -27,11 +27,17 @@ Real entries only. The assignment needs three: requirements/specification, plann
 - **Also found, by reading the code again:** a purpose containing a NUL character was accepted by validation and would have failed in the database. A test was written, seen failing, and then the code was fixed (TC-VAL-13).
 - **My own check:** _to fill in_
 
-## Time log
+## Time log (2026-12-17)
 
-Elapsed clock time from the session, not measured active work. **The developer must confirm the active figure.**
+From commit and session timestamps, except the first row, which is the developer's own figure. This is elapsed time, so it includes short waits.
 
-| Block (2026-12-17) | Elapsed |
-|---|---|
-| Analysis, specification, design, seed workbook, test catalogue | about 00:34 to 01:52, 78 minutes |
-| Implementation, tests, verification, documents | about 02:00 to 03:15, 75 minutes, of which about 30 were waiting for the scripted manual scenarios |
+| Block | Clock | Minutes |
+|---|---|---|
+| Read the assignment line by line | before the session | 20 |
+| Brainstorm with AI, review the first design | 00:34 to 01:21 | 47 |
+| Plan: requirements, HLD, LLD, data model, workbook, test scenarios | 01:21 to 02:00 | 39 |
+| Implementation by the AI agent | 02:00 to 02:17 | 17 |
+| Steer, test, break on purpose, fix | 02:17 to 02:44 | 27 |
+| Manual scenarios on a fresh clone (scripted), final push | 02:44 to 03:13 | 29 |
+| **Working submission** | | **179** |
+| Later: README, checklist and Javadoc, no change in behaviour | 07:22 to about 07:52 | about 30 |

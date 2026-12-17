@@ -7,6 +7,7 @@ import com.communitybridge.error.AppException;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+/** All twelve combinations of current state and action. */
 class RequestStatusTest {
 
     @ParameterizedTest(name = "TC-STA-01 {0} request, change to {1}: {2}")

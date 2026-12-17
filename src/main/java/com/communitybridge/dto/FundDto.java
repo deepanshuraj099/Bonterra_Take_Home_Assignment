@@ -3,6 +3,7 @@ package com.communitybridge.dto;
 import com.communitybridge.domain.Fund;
 import com.communitybridge.domain.Money;
 
+/** A fund and its four amounts, where allocated = available + committed + paid. */
 public record FundDto(
         String fundId,
         String name,
@@ -12,6 +13,7 @@ public record FundDto(
         String paidAmount,
         String availableAmount) {
 
+    /** Copies a fund and calculates its available amount. */
     public static FundDto from(Fund f) {
         return new FundDto(
                 f.getId(),

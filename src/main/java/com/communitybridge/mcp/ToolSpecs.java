@@ -25,6 +25,11 @@ public class ToolSpecs {
         this.json = json;
     }
 
+    /**
+     * Builds one tool from its schema files and handler.
+     *
+     * @param readOnly tells clients whether the tool changes anything
+     */
     public SyncToolSpecification tool(String name, String description, boolean readOnly,
             Function<ToolArguments, Object> handler) {
         Map<String, Object> input = readSchema(name + ".input.json");

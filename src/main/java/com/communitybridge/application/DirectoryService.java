@@ -30,6 +30,7 @@ public class DirectoryService {
         this.funds = funds;
     }
 
+    /** One participant by ID, or all of them when the ID is null. */
     @Transactional(readOnly = true)
     public ParticipantListOutput lookupParticipants(String participantIdOrNull) {
         String org = CurrentCaller.get().organizationId();
@@ -44,6 +45,7 @@ public class DirectoryService {
         return new ParticipantListOutput(dtos, truncated);
     }
 
+    /** One fund by ID, or all of them when the ID is null. */
     @Transactional(readOnly = true)
     public FundListOutput lookupFunds(String fundIdOrNull) {
         String org = CurrentCaller.get().organizationId();
@@ -54,6 +56,7 @@ public class DirectoryService {
         return new FundListOutput(funds.findByOrganizationIdOrderByIdAsc(org).stream().map(FundDto::from).toList());
     }
 
+    /** The same answer for an unknown ID and for another nonprofit's ID, so nobody can probe for records. */
     static AppException notFound(String entity) {
         return AppException.of(ErrorCode.NOT_FOUND, "No " + entity + " with that ID in your nonprofit.", "entity", entity);
     }

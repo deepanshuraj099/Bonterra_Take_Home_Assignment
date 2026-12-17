@@ -40,9 +40,15 @@ public class WorkbookReader {
         }
     }
 
+    /** All sheets as text, with the structural problems found so far. */
     public record RawWorkbook(Map<String, List<SheetRow>> sheets, List<String> errors) {
     }
 
+    /**
+     * Reads the file. Every cell must be text, because Excel stores numbers as binary floating point.
+     *
+     * @throws SeedException when the file cannot be read at all
+     */
     public RawWorkbook read(Path file) {
         List<String> errors = new ArrayList<>();
         Map<String, List<SheetRow>> sheets = new LinkedHashMap<>();

@@ -22,6 +22,11 @@ public class CallerResolver {
         this.staff = staff;
     }
 
+    /**
+     * Finds the caller behind the configured identity.
+     *
+     * @throws AppException UNAUTHENTICATED when the identity is missing, blank or unknown
+     */
     public CallerPrincipal resolve() {
         if (fixtureIdentity.isEmpty()) {
             throw AppException.of(ErrorCode.UNAUTHENTICATED, "No identity is configured for this server process.");

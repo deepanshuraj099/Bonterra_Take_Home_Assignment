@@ -12,6 +12,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+/** Requests of one nonprofit at a time. */
 public interface AssistanceRequestRepository extends JpaRepository<AssistanceRequest, UUID> {
 
     Optional<AssistanceRequest> findByIdAndOrganizationId(UUID id, String organizationId);

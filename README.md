@@ -1,97 +1,159 @@
 # Community Bridge: Emergency Assistance Funding
 
-A headless MCP server for nonprofit assistance requests: submit, approve or reject, record a simulated payment, and see what is committed, paid and available. Java 21, Spring Boot, Spring AI MCP (stdio), PostgreSQL.
+**Built** a headless MCP server that lets nonprofit staff request, approve and pay emergency assistance through AI assistants (**X**), **measured by** 203 of 203 automated tests, 148 of 148 checks through a real MCP client, and no overspending under forced simultaneous approvals (**Y**), **by** writing the specification first, enforcing money rules inside PostgreSQL transactions, and steering an AI agent through reviewed steps (**Z**).
 
-**Read these three first:** this page, the [specification](docs/specification.md), and the [implementation plan](docs/implementation-plan.md). Everything else is reference.
+*Five-minute read. Every section links to its full document.*
 
-| Looking for | File |
+## 1. The problem
+
+1. A nonprofit tracks rent, utility and transport assistance in spreadsheets.
+2. Money can be promised twice, paid twice, or seen by the wrong organization.
+3. Staff need safe tools, usable from any AI assistant, that always show what is committed, paid and available.
+
+## 2. How it works
+
+```mermaid
+flowchart LR
+  U[Staff] --> C[AI assistant or<br/>MCP client]
+  C -- stdio --> S{Who is calling?<br/>role + nonprofit}
+  S -- unknown --> X[Refused]
+  S -- known --> T[9 tools<br/>validate input]
+  T --> B[Business rules<br/>one transaction]
+  B --> D[(PostgreSQL<br/>balances + ledger)]
+  E[Excel workbook] -- setup command only --> D
+```
+
+```mermaid
+stateDiagram-v2
+  direction LR
+  [*] --> PENDING: case worker submits
+  PENDING --> APPROVED: manager approves
+  PENDING --> REJECTED: manager rejects
+  APPROVED --> PAID: finance pays once
+```
+
+| A 10,000 fund, a 300 request | Committed | Paid | Available |
+|---|---|---|---|
+| Submitted | 0 | 0 | 10,000 |
+| Approved | **300** | 0 | **9,700** |
+| Paid | 0 | **300** | 9,700 |
+
+→ Rules: [specification](docs/specification.md) · Diagrams: [architecture](docs/architecture.md) · Tools: [MCP contracts](docs/mcp-tools.md)
+
+## 3. Tech stack
+
+| Choice | Why this one |
 |---|---|
-| Tool schemas and errors | [docs/mcp-tools.md](docs/mcp-tools.md) |
-| Design, database, transactions, production OAuth | [docs/architecture.md](docs/architecture.md) |
-| Requirement → code → test | [docs/traceability.md](docs/traceability.md) |
-| Testing approach and all scenarios | [docs/testing-strategy.md](docs/testing-strategy.md), [docs/test-cases.md](docs/test-cases.md) |
-| Seed workbook | [docs/data-model-and-seeding.md](docs/data-model-and-seeding.md) |
-| How AI was used, time spent | [docs/ai-log.md](docs/ai-log.md) |
-| Manual scenarios with a real MCP client | [manual-test-cases/](manual-test-cases/README.md) |
+| Java 21, Spring Boot 3.5 | Strong support for transactions, exact decimals and security |
+| Spring AI 1.1 (official MCP Java SDK) | Local stdio support without writing the protocol |
+| PostgreSQL 17, Flyway | Row locks and constraints protect the money; schema changes are versioned |
+| Excel seed file (Apache POI) | Matches the spreadsheets staff use today |
+| JUnit 5, Testcontainers | Tests run on a real PostgreSQL, not an imitation |
+| Maven Wrapper, Docker Compose | Pinned versions, same result on every machine |
 
-## Run it
+## 4. Approach: decisions that matter
 
-Needs JDK 21 and Docker. Full Windows guide: [SETUP.md](SETUP.md). On macOS or Linux use `./mvnw`.
-
-```powershell
-docker compose up -d --wait
-```
-
-```powershell
-.\mvnw.cmd clean package -DskipTests
-```
-
-Load the synthetic data. This is also the **reset**: it deletes all requests. Normal startup never does.
-
-```powershell
-java -jar target/community-bridge.jar --spring.profiles.active=setup
-```
-
-An MCP client starts the server itself. Ready-made client configuration, one entry per identity: [manual-test-cases/inspector.json](manual-test-cases/inspector.json). The identity comes only from `APP_FIXTURE_IDENTITY` in that configuration, never from a tool argument.
-
-## Test and demonstrate
-
-Everything, about 2 minutes once dependencies are downloaded. Needs Docker, not the database above. Writes one row per scenario to `target/test-report.md`:
-
-```powershell
-.\mvnw.cmd clean verify
-```
-
-Only the demonstration: discover tools, create, approve, pay and read the summary, with a separate server process per identity. Look for the `DEMO` lines:
-
-```powershell
-.\mvnw.cmd verify "-Dit.test=McpEndToEndIT"
-```
-
-## Competing approvals
-
-**How it works.** Approval is one transaction:
-
-1. Lock the request row, then check that it is still `PENDING`. This settles approve against reject, and double approval or payment.
-2. Reserve with a single conditional update: add to `committed` only if `allocated - committed - paid >= amount`. If another approval holds the fund row, PostgreSQL waits and then checks the condition again on the new balance, so the second approval cannot use money that is gone.
-3. Write the ledger row and commit. Any failure undoes everything.
-
-Database constraints are a second line of defence.
-
-**How it was verified.** Starting two threads can pass by luck, so `ConcurrencyIT` holds the row itself, waits until PostgreSQL reports both callers blocked, then releases it. With 500.00 available and two 400.00 requests: one `APPROVED`, one `INSUFFICIENT_FUNDS`, 100.00 left.
-
-The tests were also run against deliberately broken copies of the code, to prove that they can fail:
-
-| Protection removed | Result |
+| Risk | Decision |
 |---|---|
-| Balance condition in the reserve update | 21 of 35 concurrency scenarios fail |
-| Lock on the request row | 3 fail: approve against reject, double approval, double payment |
-| Role check on approve | 2 role scenarios fail |
-| Nonprofit filter on the request lock | 1 isolation scenario fails |
+| Two approvals spend the same money | PostgreSQL re-checks the balance in the same step that reserves it |
+| A retry pays or creates twice | Row lock, idempotency key, and one ledger row per effect |
+| Someone claims a role in a message | Identity comes only from the launcher; role and nonprofit from the database |
+| One nonprofit sees another's data | Every query is limited to the caller's nonprofit; others get `NOT_FOUND` |
+| Rounding errors | Exact decimals; `10.005` is refused, never rounded |
 
-In the first two cases the database constraints still stopped the overspend and the duplicate; the caller got `INTERNAL_ERROR` instead of a clear answer.
+→ [Why each was chosen over the alternatives](docs/architecture.md#2-decisions)
 
-## Results (2026-12-17, Windows 11)
+### Competing approvals
+
+```mermaid
+sequenceDiagram
+  participant A as Approval 1 (400)
+  participant F as Fund (500 available)
+  participant B as Approval 2 (400)
+  A->>F: reserve 400
+  B->>F: reserve 400
+  Note over B,F: waits for approval 1
+  A->>F: commit, 100 left
+  F-->>B: checks again, INSUFFICIENT_FUNDS
+```
+
+The tests force this overlap instead of hoping for it. To prove that they can fail, each protection was removed from a copy of the code:
+
+| Protection removed | Scenarios that then failed |
+|---|---|
+| Balance check in the reserve step | 21 of 35 |
+| Lock on the request | 3 of 35 |
+| Role check on approve | 2 of 63 |
+| Nonprofit filter on approve, reject and pay | 1 of 63 |
+
+## 5. Time: the three-hour budget
+
+```mermaid
+pie showData
+  title Minutes until the working submission (179)
+  "Read the assignment" : 20
+  "Brainstorm and review design with AI" : 47
+  "Plan: HLD, LLD, data model, test scenarios" : 39
+  "Implementation by AI agent" : 17
+  "Steer, test, fix" : 27
+  "Final validation and push" : 29
+```
+
+Planning took the most time on purpose: a precise specification let the agent build the first working version in 17 minutes. Times come from commit and session timestamps, except the reading, which is the developer's own figure. A later documentation pass (this page and Javadoc, no change in behaviour) took about 30 minutes more.
+
+→ [AI log and time log](docs/ai-log.md) · [Implementation plan and how AI work was reviewed](docs/implementation-plan.md)
+
+## 6. What was checked
 
 | Check | Result |
 |---|---|
-| `mvnw clean verify` | 203 of 203 passed (46 unit, 157 integration and end-to-end), none skipped, 2 min 9 s |
-| Clean clone, following SETUP.md | database, build, setup and tool discovery worked |
-| Manual scenarios 01 to 10 through MCP Inspector | 148 of 148 checks passed, run by the AI agent with a script; not yet repeated by a person |
-| Not checked | macOS or Linux; installing the tools on an empty machine; MCP clients other than the SDK client and Inspector |
+| Automated tests, one command, about 2 minutes | **203 of 203 passed** |
+| Ten manual scenarios through MCP Inspector, scripted | **148 of 148 passed** |
+| Fresh clone, following the setup guide | worked |
+| Every assignment requirement | [checklist](docs/assignment-checklist.md) · [requirement → code → test](docs/traceability.md) |
+| Not checked | macOS, Linux, other MCP clients, manual run by a person |
 
-## Known limitations
+## 7. Limitations and what is next
 
-- **Approved money cannot be released.** Cancellation is out of scope, so a wrong approval keeps money committed.
-- The client chooses the idempotency key. A client that uses a new key on retry creates a second `PENDING` request; it reserves nothing and can be rejected.
-- Whoever edits the launch configuration chooses the identity. That suits local fixtures, not production. The [OAuth design](docs/architecture.md#6-security) is described, not built.
-- Spring Boot 3.5 no longer receives free updates (since 2026-06-30). It is the line this Spring AI version supports; the upgrade path is Boot 4 with Spring AI 2.
-- Each call through the Inspector starts a new Java process, so it takes about 8 seconds. A normal client keeps the process open.
+| Today | Next step |
+|---|---|
+| Approved money cannot be released (cancellation is out of scope) | Cancellation, then refunds |
+| Identity comes from a local setting, fine for a demo only | HTTP with OAuth ([design](docs/architecture.md#6-security)) |
+| A client that invents a new key on retry creates a second pending request | Warn about likely duplicates |
+| Spring Boot 3.5 no longer gets free updates | Boot 4 with Spring AI 2 |
 
-## Next priorities
+→ Full roadmap: [TODO](docs/extras/TODO.md) · [What was left out, and why](docs/extras/out-of-scope.md)
 
-1. Releasing approved money (cancellation), once the business defines the rules.
-2. Streamable HTTP with OAuth.
-3. Audit view over the ledger, and a warning for likely duplicate requests.
+## 8. Run it
 
-More in [docs/extras](docs/extras/TODO.md). Time spent: [docs/ai-log.md](docs/ai-log.md).
+Needs JDK 21 and Docker. [Full Windows guide](SETUP.md); on macOS or Linux use `./mvnw`.
+
+| Step | Command |
+|---|---|
+| 1. Database | `docker compose up -d --wait` |
+| 2. Build | `.\mvnw.cmd clean package -DskipTests` |
+| 3. Load or reset data | `java -jar target/community-bridge.jar --spring.profiles.active=setup` |
+| 4. All tests, report in `target/test-report.md` | `.\mvnw.cmd clean verify` |
+| 5. Demo: discover, create, approve, pay, summary | `.\mvnw.cmd verify "-Dit.test=McpEndToEndIT"` |
+| 6. Code documentation in `target/reports/apidocs` | `.\mvnw.cmd javadoc:javadoc` |
+
+An MCP client starts the server itself: [ready-made client configuration](manual-test-cases/inspector.json).
+
+## 9. Every document in one line
+
+| Document | What it answers |
+|---|---|
+| [Specification](docs/specification.md) | What must it do? Requirements, rules, permissions, acceptance examples |
+| [Architecture](docs/architecture.md) | How is it built? HLD, LLD, database, transactions, production OAuth |
+| [MCP tools](docs/mcp-tools.md) | What can a client call? Nine tools, schemas, error codes |
+| [Data model and seeding](docs/data-model-and-seeding.md) | What data exists, and how does Excel become a database? |
+| [Implementation plan](docs/implementation-plan.md) | In what order was it built, and how was the AI's work reviewed? |
+| [Testing strategy](docs/testing-strategy.md) | How do we know it works? |
+| [Test cases](docs/test-cases.md) | Which 69 scenarios are covered? |
+| [Traceability](docs/traceability.md) | Where is each requirement in code and tests? |
+| [Assignment checklist](docs/assignment-checklist.md) | Is everything that was asked for here? |
+| [AI log](docs/ai-log.md) | How was AI used, what went wrong, how long did it take? |
+| [Manual test cases](manual-test-cases/README.md) | How can I try it myself? |
+| [Setup guide](SETUP.md) | How do I install it from nothing? |
+| [TODO](docs/extras/TODO.md) and [out of scope](docs/extras/out-of-scope.md) | What comes next, and what was left out? |
+| [AGENTS.md](AGENTS.md) | Which rules must an AI agent follow in this code? |

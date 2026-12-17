@@ -11,6 +11,7 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Shows where the money stands. Totals are added up here so that no client has to do the arithmetic. */
 @Service
 public class FundingSummaryService {
 
@@ -20,6 +21,7 @@ public class FundingSummaryService {
         this.funds = funds;
     }
 
+    /** Totals for one fund, or for the whole nonprofit when the ID is null. */
     @Transactional(readOnly = true)
     public FundingSummaryOutput summary(String fundIdOrNull) {
         String org = CurrentCaller.get().organizationId();

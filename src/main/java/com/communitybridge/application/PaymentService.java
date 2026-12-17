@@ -32,6 +32,11 @@ public class PaymentService {
         this.ledger = ledger;
     }
 
+    /**
+     * Moves the full approved amount from committed to paid. Available money does not change.
+     *
+     * <p>The row lock makes a simultaneous second payment wait. It then sees PAID and is refused.
+     */
     @PreAuthorize("hasRole('FINANCE_STAFF')")
     @Transactional
     public DecisionOutput recordPayment(UUID requestId) {

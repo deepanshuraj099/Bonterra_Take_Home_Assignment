@@ -54,11 +54,13 @@ public class LedgerEntry {
         this.createdAt = createdAt;
     }
 
+    /** Money set aside by an approval. The database allows one per request. */
     public static LedgerEntry reservation(String organizationId, String fundId, UUID requestId, BigDecimal amount,
             String actorStaffId, Instant at) {
         return new LedgerEntry(organizationId, fundId, requestId, "RESERVATION", amount, actorStaffId, at);
     }
 
+    /** Money moved from committed to paid. The database allows one per request. */
     public static LedgerEntry payment(String organizationId, String fundId, UUID requestId, BigDecimal amount,
             String actorStaffId, Instant at) {
         return new LedgerEntry(organizationId, fundId, requestId, "PAYMENT", amount, actorStaffId, at);

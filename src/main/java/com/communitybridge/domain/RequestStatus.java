@@ -3,10 +3,22 @@ package com.communitybridge.domain;
 import com.communitybridge.error.AppException;
 import com.communitybridge.error.ErrorCode;
 
+/**
+ * The four request states and the only allowed changes between them.
+ *
+ * <pre>
+ * PENDING -&gt; APPROVED -&gt; PAID
+ * PENDING -&gt; REJECTED
+ * </pre>
+ */
 public enum RequestStatus {
+    /** Submitted. No money is reserved. */
     PENDING,
+    /** The full amount is reserved (committed). */
     APPROVED,
+    /** Final. No money was affected. */
     REJECTED,
+    /** Final. The reserved amount has moved to paid. */
     PAID;
 
     /**

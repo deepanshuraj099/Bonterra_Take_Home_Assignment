@@ -4,6 +4,7 @@ import com.communitybridge.application.RequestService;
 import io.modelcontextprotocol.server.McpServerFeatures.SyncToolSpecification;
 import org.springframework.stereotype.Component;
 
+/** Tools for submitting, deciding and reading requests. Each handler checks arguments and calls one service. */
 @Component
 public class RequestTools {
 
@@ -15,6 +16,7 @@ public class RequestTools {
         this.requests = requests;
     }
 
+    /** {@code create_assistance_request}, for case workers. */
     public SyncToolSpecification createAssistanceRequest() {
         return specs.tool("create_assistance_request",
                 "Submit a new assistance request for an existing participant. It starts as PENDING and reserves no money. "
@@ -27,6 +29,7 @@ public class RequestTools {
                 });
     }
 
+    /** {@code approve_assistance_request}, for program managers. */
     public SyncToolSpecification approveAssistanceRequest() {
         return specs.tool("approve_assistance_request",
                 "Approve a PENDING request and reserve its full amount from its fund. Fails if the fund has too little available.",
@@ -36,6 +39,7 @@ public class RequestTools {
                 });
     }
 
+    /** {@code reject_assistance_request}, for program managers. */
     public SyncToolSpecification rejectAssistanceRequest() {
         return specs.tool("reject_assistance_request",
                 "Reject a PENDING request. No money is affected. This is final.", false, args -> {
@@ -44,6 +48,7 @@ public class RequestTools {
                 });
     }
 
+    /** {@code get_assistance_request}, for every role. */
     public SyncToolSpecification getAssistanceRequest() {
         return specs.tool("get_assistance_request", "Get one assistance request by its ID, whatever its status.", true,
                 args -> {
@@ -52,6 +57,7 @@ public class RequestTools {
                 });
     }
 
+    /** {@code list_assistance_requests}, for every role. */
     public SyncToolSpecification listAssistanceRequests() {
         return specs.tool("list_assistance_requests",
                 "List your nonprofit's assistance requests in all statuses, newest first. Give status to see only one, "

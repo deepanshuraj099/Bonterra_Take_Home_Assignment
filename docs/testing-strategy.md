@@ -1,6 +1,6 @@
 # Testing Strategy
 
-Scenarios: [test-cases.md](test-cases.md). Latest results: [README](../README.md#results-2026-12-17-windows-11).
+Scenarios: [test-cases.md](test-cases.md). Latest results: [README](../README.md#6-what-was-checked).
 
 ## Approach
 

@@ -8,6 +8,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+/** A staff member with exactly one role in one nonprofit. This row decides what a caller may do. */
 @Entity
 @Table(name = "staff")
 public class Staff {
