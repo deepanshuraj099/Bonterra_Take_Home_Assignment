@@ -54,6 +54,6 @@ The assignment has no scoring table, so every "provide", "cover" and "include" l
 |---|---|---|
 | Three AI examples with evidence and corrections | [AI log](ai-log.md) | ⚠️ the three "My own check" lines still need the developer |
 | Actual time, limitations, next priorities | [AI log](ai-log.md), [README](../README.md#7-limitations-and-what-is-next) | ✅ |
-| Three hours of active work | [AI log](ai-log.md) | ⚠️ working version at 179 minutes; documents were improved afterwards |
+| Three hours of active work | [AI log](ai-log.md) | ⚠️ working version at 179 minutes, not counting prompt drafting before the session; documents were improved afterwards |
 | Private repository or archive | | ⚠️ public, by the developer's decision; all data is synthetic |
 | About three pages of documentation | [README](../README.md) is the short version | ⚠️ the full set is longer, kept as reference |

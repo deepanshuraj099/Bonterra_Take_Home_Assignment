@@ -111,7 +111,9 @@ The tests force this overlap instead of hoping for it. To prove that they can fa
 | Final validation and push | 29 | 🟦🟦🟦🟦🟦🟦 |
 | **Working submission** | **179** | of 180 |
 
-Planning took the most time on purpose: a precise specification let the agent build the first working version in 17 minutes. Times come from commit and session timestamps, except the reading, which is the developer's own figure; they are elapsed minutes, including waits. A later documentation pass (this page and Javadoc, no change in behaviour) took about 30 minutes more.
+Planning took the most time on purpose: a precise specification let the agent build the first working version in 17 minutes. Times come from commit and session timestamps, except the reading, which is the developer's own figure; they are elapsed minutes, including waits. Drafting the first prompt with Gemini and ChatGPT came earlier and is not included. A later documentation pass (this page and Javadoc, no change in behaviour) took about 30 minutes more.
+
+**AI tools:** Gemini (prompt template) → ChatGPT (checked it against the assignment) → Claude (design, code, tests). [What each step corrected](docs/ai-log.md#how-the-prompt-was-built)
 
 → [AI log and time log](docs/ai-log.md) · [Implementation plan and how AI work was reviewed](docs/implementation-plan.md)
 

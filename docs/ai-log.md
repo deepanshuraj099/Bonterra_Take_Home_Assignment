@@ -2,6 +2,28 @@
 
 Real entries only. The assignment needs three: requirements/specification, planning/coding, debugging/verification.
 
+## How the prompt was built
+
+Three AI tools were used in sequence. Each step corrected the one before it.
+
+```mermaid
+flowchart TD
+  G[Gemini<br/>first prompt template] --> C[ChatGPT<br/>template + assignment document]
+  C --> L[Claude<br/>design review, then code and tests]
+  L --> R[Specification, code, test results]
+```
+
+| Topic | Gemini template | ChatGPT, given the assignment | Claude, final design |
+|---|---|---|---|
+| Scope | "3 operations", with a placeholder for the assignment text | Nine tools, three roles, state rules | Nine tools; name filters removed after developer review |
+| Transport | End-to-end tests over HTTP | stdio, as the assignment requires | stdio only (ADR-02) |
+| Simultaneous approvals | Optimistic locking with `@Version` | Asked for a comparison, using two 400 approvals on a 500 fund | Row lock and guarded update, no `@Version` (ADR-04) |
+| Money | Not covered | allocation = available + committed + paid; never round | Same rule, also enforced by database constraints |
+| Retries | Not covered | Duplicate payment must be refused | Idempotency key added for creation too |
+| Who writes the code | A separate coding agent | The same, in seven phases | Claude, directly from the specification |
+
+**Lesson:** the template gave structure, but only the assignment document gave correct requirements. The template's HTTP tests and `@Version` default would both have been wrong here.
+
 ## 1. Requirements analysis and design (2026-12-17)
 
 - **Context:** asked an AI architect (Claude) to review a proposed design against the assignment before coding (Spring Boot 3.x, Spring AI annotations, PostgreSQL, Excel seed, `numeric` with two decimals).
@@ -29,10 +51,11 @@ Real entries only. The assignment needs three: requirements/specification, plann
 
 ## Time log (2026-12-17)
 
-From commit and session timestamps, except the first row, which is the developer's own figure. This is elapsed time, not active time: the second row includes a 34-minute gap with no session activity (00:47 to 01:21), and the 29 minutes of manual scenarios ran mostly unattended.
+From commit and session timestamps, except the first row, which is the developer's own figure. This is elapsed time, not active time: the second row includes a 34-minute gap with no session activity (00:47 to 01:21), and the 29 minutes of manual scenarios ran mostly unattended. Drafting the prompt with Gemini and ChatGPT happened before the session and was not timed, so it is **not included** in the 179 minutes.
 
 | Block | Clock | Minutes |
 |---|---|---|
+| Draft the prompt with Gemini and ChatGPT | before the session | not timed |
 | Read the assignment line by line | before the session | 20 |
 | Brainstorm with AI, review the first design | 00:34 to 01:21 | 47 |
 | Plan: requirements, HLD, LLD, data model, workbook, test scenarios | 01:21 to 02:00 | 39 |
