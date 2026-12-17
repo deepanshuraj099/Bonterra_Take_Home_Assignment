@@ -105,14 +105,14 @@ The tests force this overlap instead of hoping for it. To prove that they can fa
 |---|---|---|
 | Read the assignment line by line | 20 | 🟦🟦🟦🟦 |
 | Draft the prompt with Gemini and ChatGPT | 20 | 🟦🟦🟦🟦 |
-| Brainstorm and review the design with AI | 47 | 🟦🟦🟦🟦🟦🟦🟦🟦🟦 |
+| Brainstorm and review the design with AI | 13 | 🟦🟦🟦 |
 | Plan: requirements, HLD, LLD, data model, test scenarios | 39 | 🟦🟦🟦🟦🟦🟦🟦🟦 |
 | Implementation by the AI agent | 17 | 🟦🟦🟦 |
 | Steer, test, fix | 27 | 🟦🟦🟦🟦🟦 |
 | Final validation and push | 29 | 🟦🟦🟦🟦🟦🟦 |
-| **Working submission, elapsed** | **199** | 165 without a 34-minute gap with no session activity |
+| **Working submission** | **165** | of 180 |
 
-Planning took the most time on purpose: a precise specification let the agent build the first working version in 17 minutes. Times come from commit and session timestamps, except the first two rows, which are the developer's own figures. A later documentation pass (this page and Javadoc, no change in behaviour) took about 30 minutes more.
+Planning took the most time on purpose: a precise specification let the agent build the first working version in 17 minutes. Times come from commit and session timestamps, except the first two rows, which are the developer's own figures. Not counted: a 34-minute gap with no session activity during the design review. A later documentation pass (this page and Javadoc, no change in behaviour) took about 30 minutes more.
 
 **AI tools:** Gemini (prompt template) → ChatGPT (checked it against the assignment) → Claude (design, code, tests). [What each step corrected](docs/ai-log.md#how-the-prompt-was-built)
 
