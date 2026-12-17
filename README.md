@@ -13,23 +13,36 @@
 ## 2. How it works
 
 ```mermaid
-flowchart LR
-  U[Staff] --> C[AI assistant or<br/>MCP client]
-  C -- stdio --> S{Who is calling?<br/>role + nonprofit}
-  S -- unknown --> X[Refused]
-  S -- known --> T[9 tools<br/>validate input]
-  T --> B[Business rules<br/>one transaction]
-  B --> D[(PostgreSQL<br/>balances + ledger)]
+flowchart TD
+  C[Staff, through an AI assistant or any MCP client] -- tool call over stdio --> S{Known identity?}
+  S -- no --> X[Refused]
+  S -- yes: role + nonprofit --> T[One of 9 tools checks the input]
+  T --> B[Business rules, in one transaction]
+  B --> D[(PostgreSQL: balances and ledger)]
   E[Excel workbook] -- setup command only --> D
+  classDef in fill:#dbeafe,stroke:#2563eb,color:#111
+  classDef work fill:#dcfce7,stroke:#16a34a,color:#111
+  classDef stop fill:#fee2e2,stroke:#dc2626,color:#111
+  classDef data fill:#fef3c7,stroke:#d97706,color:#111
+  class C,E in
+  class S,T,B work
+  class X stop
+  class D data
 ```
 
+**Life of a request**
+
 ```mermaid
-stateDiagram-v2
-  direction LR
-  [*] --> PENDING: case worker submits
-  PENDING --> APPROVED: manager approves
-  PENDING --> REJECTED: manager rejects
-  APPROVED --> PAID: finance pays once
+flowchart TD
+  P[PENDING<br/>case worker submits] -- manager approves --> A[APPROVED<br/>money reserved]
+  P -- manager rejects --> R[REJECTED<br/>nothing changes]
+  A -- finance pays, once --> F[PAID<br/>reserved becomes paid]
+  classDef wait fill:#fef3c7,stroke:#d97706,color:#111
+  classDef good fill:#dcfce7,stroke:#16a34a,color:#111
+  classDef stop fill:#fee2e2,stroke:#dc2626,color:#111
+  class P wait
+  class A,F good
+  class R stop
 ```
 
 | A 10,000 fund, a 300 request | Committed | Paid | Available |
@@ -88,16 +101,15 @@ The tests force this overlap instead of hoping for it. To prove that they can fa
 
 ## 5. Time: the three-hour budget
 
-```mermaid
-pie showData
-  title Minutes until the working submission (179)
-  "Read the assignment" : 20
-  "Brainstorm and review design with AI" : 47
-  "Plan: HLD, LLD, data model, test scenarios" : 39
-  "Implementation by AI agent" : 17
-  "Steer, test, fix" : 27
-  "Final validation and push" : 29
-```
+| Step | Minutes | |
+|---|---|---|
+| Read the assignment line by line | 20 | 🟦🟦🟦🟦 |
+| Brainstorm and review the design with AI | 47 | 🟦🟦🟦🟦🟦🟦🟦🟦🟦 |
+| Plan: requirements, HLD, LLD, data model, test scenarios | 39 | 🟦🟦🟦🟦🟦🟦🟦🟦 |
+| Implementation by the AI agent | 17 | 🟦🟦🟦 |
+| Steer, test, fix | 27 | 🟦🟦🟦🟦🟦 |
+| Final validation and push | 29 | 🟦🟦🟦🟦🟦🟦 |
+| **Working submission** | **179** | of 180 |
 
 Planning took the most time on purpose: a precise specification let the agent build the first working version in 17 minutes. Times come from commit and session timestamps, except the reading, which is the developer's own figure. A later documentation pass (this page and Javadoc, no change in behaviour) took about 30 minutes more.
 
