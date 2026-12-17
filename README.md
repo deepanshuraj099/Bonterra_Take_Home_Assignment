@@ -104,13 +104,13 @@ The tests force this overlap instead of hoping for it. To prove that they can fa
 | Step | Minutes | |
 |---|---|---|
 | Read the assignment line by line | 20 | 🟦🟦🟦🟦 |
-| Draft the prompt with Gemini and ChatGPT | 20 | 🟦🟦🟦🟦 |
+| Draft the prompt with Gemini and ChatGPT | 14 | 🟦🟦🟦 |
 | Brainstorm and review the design with AI | 13 | 🟦🟦🟦 |
 | Plan: requirements, HLD, LLD, data model, test scenarios | 39 | 🟦🟦🟦🟦🟦🟦🟦🟦 |
 | Implementation by the AI agent | 17 | 🟦🟦🟦 |
 | Steer, test, fix | 27 | 🟦🟦🟦🟦🟦 |
-| Final validation and push | 29 | 🟦🟦🟦🟦🟦🟦 |
-| **Working submission** | **165** | of 180 |
+| Final validation and push | 18 | 🟦🟦🟦🟦 |
+| **Working submission** | **148** | of 180 |
 
 Planning took the most time on purpose: a precise specification let the agent build the first working version in 17 minutes. Times come from commit and session timestamps, except the first two rows, which are the developer's own figures. Not counted: a 34-minute gap with no session activity during the design review. A later documentation pass (this page and Javadoc, no change in behaviour) took about 30 minutes more.
 
