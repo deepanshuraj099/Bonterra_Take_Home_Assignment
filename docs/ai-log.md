@@ -22,7 +22,7 @@ flowchart TD
 | Retries | Not covered | Duplicate payment must be refused | Idempotency key added for creation too |
 | Who writes the code | A separate coding agent | The same, in seven phases | Claude, directly from the specification |
 
-**Lesson:** the template gave structure, but only the assignment document gave correct requirements. The template's HTTP tests and `@Version` default would both have been wrong here.
+**Lesson:** the template gave structure, but only the assignment document gave correct requirements. The template's HTTP tests did not match the required stdio transport, and its `@Version` approach would have needed extra retry logic.
 
 ## 1. Requirements analysis and design (2026-12-17)
 
